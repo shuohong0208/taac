@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>平台封装数据字段分析表</title>
+  <style>
+    :root {
+      --line: #d8d8d8;
+      --text: #242424;
+      --muted: #6a6a6a;
+      --bg: #fbfbfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main { max-width: 1480px; margin: 0 auto; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .subtle { color: var(--muted); margin: 0 0 10px; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 28px;
+    }
+    section { margin: 0 0 36px; }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: 0;
+    }
+    h2 small { color: var(--muted); font-size: 14px; font-weight: 500; }
+    .group-badge {
+      border-radius: 5px;
+      background: #eaf4ff;
+      color: #245781;
+      padding: 2px 8px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: 1px solid var(--line);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: transparent;
+      min-width: 1400px;
+    }
+    th {
+      color: #424242;
+      font-weight: 600;
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    td {
+      padding: 6px 10px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .capped { color: #8b4c00; font-weight: 650; }
+    th:nth-child(1), td:nth-child(1) { width: 210px; }
+    th:nth-child(2), td:nth-child(2) { width: 135px; }
+    th:nth-child(3), td:nth-child(3) { width: 190px; }
+    th:nth-child(4), td:nth-child(4) { width: 170px; }
+    th:nth-child(5), td:nth-child(5) { width: 92px; }
+    th:nth-child(6), td:nth-child(6) { width: 118px; }
+    th:nth-child(7), td:nth-child(7) { width: 110px; }
+    th:nth-child(8), td:nth-child(8) { width: 70px; }
+    th:nth-child(9), td:nth-child(9) { width: 230px; }
+    th:nth-child(10), td:nth-child(10) { width: 330px; }
+    code {
+      font: 13px/1.45 "SFMono-Regular", Consolas, monospace;
+      color: #111;
+      background: transparent;
+    }
+    .tag {
+      display: inline-block;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .tag-blue { background: #ddecff; color: #275c8f; }
+    .tag-purple { background: #ece8ff; color: #5543a8; }
+    .tag-green { background: #e6f3da; color: #426d24; }
+    .tag-yellow { background: #f7edd4; color: #7a5512; }
+    .tag-orange { background: #faead7; color: #7b4d14; }
+    .tag-teal { background: #def2e9; color: #25684d; }
+    .tag-pink { background: #fde4ec; color: #9a3156; }
+    .tag-gray { background: #ececec; color: #555; }
+    @media (max-width: 760px) {
+      body { padding: 16px; }
+      table { table-layout: fixed; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>平台封装数据字段分析表</h1>
+    <p class="subtle">日志文件：<code>/Users/hanzhaoxing/TAAC/src/trainAnalysis/logs.txt</code>；样本 1010000 行，120 列。统计值来自平台封装 Parquet 全量扫描。</p>
+    <p class="subtle">Schema vocab / Dim 和类型标签由当前项目 <code>schema.json</code> 补齐；Unique 中橙色值表示平台统计时达到 unique_cap，上限列数 11。</p>
+    <div class="legend"><span class="tag tag-blue">timestamp</span> <span class="tag tag-purple">high-card ID</span> <span class="tag tag-green">category</span> <span class="tag tag-yellow">binary / ordinal</span> <span class="tag tag-orange">stat / count</span> <span class="tag tag-teal">pre-trained emb</span> <span class="tag tag-pink">seq: action type</span> <span class="tag tag-gray">label / meta</span></div>
+    
+            <section>
+              <h2><span class="group-badge">meta</span>
+                  <span>基础列</span>
+                  <small>5 列</small></h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>列名</th>
+                      <th>类型标签</th>
+                      <th>取值范围</th>
+                      <th>长度分布</th>
+                      <th>Unique</th>
+                      <th>Null</th>
+                      <th>Schema vocab</th>
+                      <th>Dim</th>
+                      <th>均值/分位</th>
+                      <th>补充统计</th>
+                    </tr>
+                  </thead>
+                  <tbody><tr><td><code>user_id</code></td><td><span class="tag tag-purple">high-card ID</span></td><td>1~1.399e+06</td><td>-</td><td class="num capped">&gt;=200000</td><td>0 (0.0%)</td><td class="num">-</td><td class="num">1</td><td>mean=6.997e+05; p01=1.353e+04; p50=6.999e+05; p95=1.329e+06; p99=1.385e+06</td><td>unique capped at 200000</td></tr><tr><td><code>item_id</code></td><td><span class="tag tag-purple">high-card ID</span></td><td>8.634e+07~8.655e+07</td><td>-</td><td class="num">170559</td><td>0 (0.0%)</td><td class="num">-</td><td class="num">1</td><td>mean=8.642e+07; p01=8.634e+07; p50=8.641e+07; p95=8.65e+07; p99=8.654e+07</td><td>-</td></tr><tr><td><code>label_type</code></td><td><span class="tag tag-gray">label / meta</span></td><td>1~2</td><td>-</td><td class="num">2</td><td>0 (0.0%)</td><td class="num">-</td><td class="num">1</td><td>mean=1.0959; p01=1; p50=1; p95=2; p99=2</td><td>label_type=2 96876 (9.6%)</td></tr><tr><td><code>label_time</code></td><td><span class="tag tag-blue">timestamp</span></td><td>1.774e+09~1.774e+09 (2026-03-19~2026-03-23 UTC)</td><td>-</td><td class="num">155058</td><td>0 (0.0%)</td><td class="num">-</td><td class="num">1</td><td>mean=1.774e+09; p01=1.774e+09; p50=1.774e+09; p95=1.774e+09; p99=1.774e+09</td><td>sample p50=1.774e+09</td></tr><tr><td><code>timestamp</code></td><td><span class="tag tag-blue">timestamp</span></td><td>1.774e+09~1.774e+09 (2026-03-18~2026-03-22 UTC)</td><td>-</td><td class="num">151558</td><td>0 (0.0%)</td><td class="num">-</td><td class="num">1</td><td>mean=1.774e+09; p01=1.774e+09; p50=1.774e+09; p95=1.774e+09; p99=1.774e+09</td><td>sample p50=1.774e+09</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            
+            <section>
+              <h2><span class="group-badge">user</span>
+                  <span>用户整数特征</span>
+                  <small>46 列</small></h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>列名</th>
+                      <th>类型标签</th>
+                      <th>取值范围</th>
+                      <th>长度分布</th>
+                      <th>Unique</th>
+                      <th>Null</th>
+                      <th>Schema vocab</th>
+                      <th>Dim</th>
+                      <th>均值/分位</th>
+                      <th>补充统计</th>
+                    </tr>
+                  </thead>
+                  <tbody><tr><td><code>user_int_feats_1</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~5</td><td>-</td><td class="num">5</td><td>142 (&lt;0.1%)</td><td class="num">6</td><td class="num">1</td><td>mean=3.5276; p01=1; p50=4; p95=4; p99=4</td><td>-</td></tr><tr><td><code>user_int_feats_3</code></td><td><span class="tag tag-green">category</span></td><td>1~1723</td><td>-</td><td class="num">1651</td><td>27330 (2.7%)</td><td class="num">1725</td><td class="num">1</td><td>mean=898.588; p01=29; p50=899; p95=1648; p99=1712</td><td>-</td></tr><tr><td><code>user_int_feats_4</code></td><td><span class="tag tag-green">category</span></td><td>0~956</td><td>-</td><td class="num">919</td><td>27330 (2.7%)</td><td class="num">957</td><td class="num">1</td><td>mean=467.2352; p01=6; p50=454; p95=933; p99=940</td><td>=0 5 (&lt;0.1%)</td></tr><tr><td><code>user_int_feats_15</code></td><td><span class="tag tag-green">category</span></td><td>1~1166</td><td>0~26 / p50 3 / p95 8</td><td class="num">1166</td><td>142840 (14.1%)</td><td class="num">1167</td><td class="num">26</td><td>mean=541.9008; p01=28; p50=553; p95=1077; p99=1165</td><td>n=3256224</td></tr><tr><td><code>user_int_feats_48</code></td><td><span class="tag tag-green">category</span></td><td>1~100</td><td>-</td><td class="num">100</td><td>1888 (0.2%)</td><td class="num">101</td><td class="num">1</td><td>mean=53.1995; p01=3; p50=56; p95=92; p99=97</td><td>-</td></tr><tr><td><code>user_int_feats_49</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~2</td><td>-</td><td class="num">2</td><td>4740 (0.5%)</td><td class="num">3</td><td class="num">1</td><td>mean=1.5465; p01=1; p50=2; p95=2; p99=2</td><td>-</td></tr><tr><td><code>user_int_feats_50</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>0~3</td><td>-</td><td class="num">3</td><td>1241 (0.1%)</td><td class="num">4</td><td class="num">1</td><td>mean=2.6042; p01=2; p50=3; p95=3; p99=3</td><td>=0 1256 (0.1%)</td></tr><tr><td><code>user_int_feats_51</code></td><td><span class="tag tag-green">category</span></td><td>1~143</td><td>-</td><td class="num">138</td><td>833 (&lt;0.1%)</td><td class="num">144</td><td class="num">1</td><td>mean=50.1458; p01=50; p50=50; p95=50; p99=50</td><td>-</td></tr><tr><td><code>user_int_feats_52</code></td><td><span class="tag tag-green">category</span></td><td>1~176</td><td>-</td><td class="num">171</td><td>833 (&lt;0.1%)</td><td class="num">177</td><td class="num">1</td><td>mean=83.155; p01=5; p50=85; p95=149; p99=163</td><td>-</td></tr><tr><td><code>user_int_feats_53</code></td><td><span class="tag tag-green">category</span></td><td>1~547</td><td>-</td><td class="num">542</td><td>833 (&lt;0.1%)</td><td class="num">548</td><td class="num">1</td><td>mean=276.6621; p01=5; p50=274; p95=520; p99=545</td><td>-</td></tr><tr><td><code>user_int_feats_54</code></td><td><span class="tag tag-green">category</span></td><td>1~2847</td><td>-</td><td class="num">2842</td><td>343996 (34.1%)</td><td class="num">2848</td><td class="num">1</td><td>mean=1446.6877; p01=27; p50=1451; p95=2702; p99=2817</td><td>-</td></tr><tr><td><code>user_int_feats_55</code></td><td><span class="tag tag-green">category</span></td><td>1~39</td><td>-</td><td class="num">38</td><td>14702 (1.5%)</td><td class="num">40</td><td class="num">1</td><td>mean=26.394; p01=8; p50=28; p95=37; p99=37</td><td>-</td></tr><tr><td><code>user_int_feats_56</code></td><td><span class="tag tag-green">category</span></td><td>1~1422</td><td>-</td><td class="num">1399</td><td>14702 (1.5%)</td><td class="num">1423</td><td class="num">1</td><td>mean=734.9576; p01=24; p50=721; p95=1354; p99=1418</td><td>-</td></tr><tr><td><code>user_int_feats_57</code></td><td><span class="tag tag-green">category</span></td><td>0~240</td><td>-</td><td class="num">235</td><td>20781 (2.1%)</td><td class="num">241</td><td class="num">1</td><td>mean=122.4714; p01=2; p50=107; p95=223; p99=232</td><td>=0 2298 (0.2%)</td></tr><tr><td><code>user_int_feats_58</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~2</td><td>-</td><td class="num">2</td><td>165763 (16.4%)</td><td class="num">3</td><td class="num">1</td><td>mean=1.7461; p01=1; p50=2; p95=2; p99=2</td><td>-</td></tr><tr><td><code>user_int_feats_59</code></td><td><span class="tag tag-green">category</span></td><td>1~16</td><td>-</td><td class="num">16</td><td>165763 (16.4%)</td><td class="num">17</td><td class="num">1</td><td>mean=8.3898; p01=1; p50=10; p95=16; p99=16</td><td>-</td></tr><tr><td><code>user_int_feats_60</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~2</td><td>0~2 / p50 0 / p95 2</td><td class="num">2</td><td>683539 (67.7%)</td><td class="num">3</td><td class="num">2</td><td>mean=1.4542; p01=1; p50=1; p95=2; p99=2</td><td>n=481779</td></tr><tr><td><code>user_int_feats_62</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>0~10</td><td>0~6 / p50 2 / p95 4</td><td class="num">11</td><td>63409 (6.3%)</td><td class="num">11</td><td class="num">6</td><td>mean=5.7977; p01=2; p50=6; p95=9; p99=9</td><td>n=2182962; =0 28 (&lt;0.1%)</td></tr><tr><td><code>user_int_feats_63</code></td><td><span class="tag tag-green">category</span></td><td>0~48</td><td>0~15 / p50 2 / p95 5</td><td class="num">49</td><td>63424 (6.3%)</td><td class="num">49</td><td class="num">19</td><td>mean=28.3429; p01=0; p50=29; p95=46; p99=46</td><td>n=2534866; =0 99819 (3.9%)</td></tr><tr><td><code>user_int_feats_64</code></td><td><span class="tag tag-green">category</span></td><td>1~50</td><td>0~26 / p50 4 / p95 9</td><td class="num">50</td><td>63404 (6.3%)</td><td class="num">51</td><td class="num">26</td><td>mean=22.6221; p01=1; p50=22; p95=48; p99=50</td><td>n=4041374</td></tr><tr><td><code>user_int_feats_65</code></td><td><span class="tag tag-green">category</span></td><td>1~424</td><td>0~111 / p50 5 / p95 16</td><td class="num">422</td><td>72530 (7.2%)</td><td class="num">425</td><td class="num">111</td><td>mean=205.5637; p01=9; p50=181; p95=391; p99=419</td><td>n=6012640</td></tr><tr><td><code>user_int_feats_66</code></td><td><span class="tag tag-green">category</span></td><td>1~1402</td><td>0~150 / p50 6 / p95 25</td><td class="num">1389</td><td>76376 (7.6%)</td><td class="num">1403</td><td class="num">150</td><td>mean=759.3277; p01=24; p50=769; p95=1335; p99=1395</td><td>n=8397425</td></tr><tr><td><code>user_int_feats_80</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~12</td><td>0~6 / p50 1 / p95 2</td><td class="num">12</td><td>248742 (24.6%)</td><td class="num">13</td><td class="num">6</td><td>mean=7.6009; p01=1; p50=8; p95=12; p99=12</td><td>n=1019928</td></tr><tr><td><code>user_int_feats_82</code></td><td><span class="tag tag-green">category</span></td><td>1~23</td><td>-</td><td class="num">23</td><td>208570 (20.7%)</td><td class="num">24</td><td class="num">1</td><td>mean=8.9507; p01=1; p50=6; p95=21; p99=23</td><td>-</td></tr><tr><td><code>user_int_feats_86</code></td><td><span class="tag tag-green">category</span></td><td>1~240</td><td>-</td><td class="num">229</td><td>721797 (71.5%)</td><td class="num">241</td><td class="num">1</td><td>mean=91.2079; p01=4; p50=81; p95=218; p99=227</td><td>-</td></tr><tr><td><code>user_int_feats_89</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>0~9</td><td>0~10 / p50 10 / p95 10</td><td class="num">8</td><td>41724 (4.1%)</td><td class="num">10</td><td class="num">10</td><td>mean=5.6; p01=0; p50=6; p95=9; p99=9</td><td>n=9682760; =0 968276 (10.0%)</td></tr><tr><td><code>user_int_feats_90</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>0~9</td><td>0~10 / p50 10 / p95 10</td><td class="num">10</td><td>77276 (7.7%)</td><td class="num">10</td><td class="num">10</td><td>mean=4.5; p01=0; p50=4; p95=9; p99=9</td><td>n=9327240; =0 932724 (10.0%)</td></tr><tr><td><code>user_int_feats_91</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>0~9</td><td>0~10 / p50 10 / p95 10</td><td class="num">10</td><td>484864 (48.0%)</td><td class="num">10</td><td class="num">10</td><td>mean=4.5; p01=0; p50=5; p95=9; p99=9</td><td>n=5251360; =0 525136 (10.0%)</td></tr><tr><td><code>user_int_feats_92</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~2</td><td>-</td><td class="num">2</td><td>489623 (48.5%)</td><td class="num">3</td><td class="num">1</td><td>mean=1.372; p01=1; p50=1; p95=2; p99=2</td><td>-</td></tr><tr><td><code>user_int_feats_93</code></td><td><span class="tag tag-green">category</span></td><td>1~37</td><td>-</td><td class="num">37</td><td>190064 (18.8%)</td><td class="num">38</td><td class="num">1</td><td>mean=14.9946; p01=2; p50=12; p95=32; p99=34</td><td>-</td></tr><tr><td><code>user_int_feats_94</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~6</td><td>-</td><td class="num">6</td><td>536430 (53.1%)</td><td class="num">7</td><td class="num">1</td><td>mean=3.629; p01=1; p50=4; p95=6; p99=6</td><td>-</td></tr><tr><td><code>user_int_feats_95</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>374953 (37.1%)</td><td class="num">4</td><td class="num">1</td><td>mean=2.7412; p01=2; p50=3; p95=3; p99=3</td><td>-</td></tr><tr><td><code>user_int_feats_96</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>714715 (70.8%)</td><td class="num">4</td><td class="num">1</td><td>mean=1.8122; p01=1; p50=2; p95=2; p99=3</td><td>-</td></tr><tr><td><code>user_int_feats_97</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>314539 (31.1%)</td><td class="num">4</td><td class="num">1</td><td>mean=1.5152; p01=1; p50=1; p95=3; p99=3</td><td>-</td></tr><tr><td><code>user_int_feats_98</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>92756 (9.2%)</td><td class="num">4</td><td class="num">1</td><td>mean=2.6956; p01=1; p50=3; p95=3; p99=3</td><td>-</td></tr><tr><td><code>user_int_feats_99</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>825275 (81.7%)</td><td class="num">4</td><td class="num">1</td><td>mean=2.9295; p01=1; p50=3; p95=3; p99=3</td><td>-</td></tr><tr><td><code>user_int_feats_100</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>863105 (85.5%)</td><td class="num">4</td><td class="num">1</td><td>mean=1.9177; p01=1; p50=2; p95=2; p99=2</td><td>-</td></tr><tr><td><code>user_int_feats_101</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>929615 (92.0%)</td><td class="num">4</td><td class="num">1</td><td>mean=2.9442; p01=2; p50=3; p95=3; p99=3</td><td>-</td></tr><tr><td><code>user_int_feats_102</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>904629 (89.6%)</td><td class="num">4</td><td class="num">1</td><td>mean=1.086; p01=1; p50=1; p95=1; p99=3</td><td>-</td></tr><tr><td><code>user_int_feats_103</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>891538 (88.3%)</td><td class="num">4</td><td class="num">1</td><td>mean=2.693; p01=1; p50=3; p95=3; p99=3</td><td>-</td></tr><tr><td><code>user_int_feats_104</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>399156 (39.5%)</td><td class="num">4</td><td class="num">1</td><td>mean=2.4612; p01=1; p50=3; p95=3; p99=3</td><td>-</td></tr><tr><td><code>user_int_feats_105</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>326480 (32.3%)</td><td class="num">4</td><td class="num">1</td><td>mean=2.2752; p01=2; p50=2; p95=3; p99=3</td><td>-</td></tr><tr><td><code>user_int_feats_106</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>144652 (14.3%)</td><td class="num">4</td><td class="num">1</td><td>mean=1.7731; p01=1; p50=2; p95=2; p99=2</td><td>-</td></tr><tr><td><code>user_int_feats_107</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~3</td><td>-</td><td class="num">3</td><td>346288 (34.3%)</td><td class="num">4</td><td class="num">1</td><td>mean=1.0898; p01=1; p50=1; p95=2; p99=2</td><td>-</td></tr><tr><td><code>user_int_feats_108</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>2~7</td><td>-</td><td class="num">6</td><td>533976 (52.9%)</td><td class="num">8</td><td class="num">1</td><td>mean=5.4912; p01=2; p50=6; p95=7; p99=7</td><td>-</td></tr><tr><td><code>user_int_feats_109</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>1~7</td><td>-</td><td class="num">7</td><td>876671 (86.8%)</td><td class="num">8</td><td class="num">1</td><td>mean=3.3057; p01=1; p50=2; p95=7; p99=7</td><td>-</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            
+            <section>
+              <h2><span class="group-badge">user</span>
+                  <span>用户稠密 / 向量特征</span>
+                  <small>10 列</small></h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>列名</th>
+                      <th>类型标签</th>
+                      <th>取值范围</th>
+                      <th>长度分布</th>
+                      <th>Unique</th>
+                      <th>Null</th>
+                      <th>Schema vocab</th>
+                      <th>Dim</th>
+                      <th>均值/分位</th>
+                      <th>补充统计</th>
+                    </tr>
+                  </thead>
+                  <tbody><tr><td><code>user_dense_feats_61</code></td><td><span class="tag tag-teal">pre-trained emb</span></td><td>-4.8036~5.6455</td><td>0~256 / p50 256 / p95 256</td><td class="num capped">&gt;=200000</td><td>1300 (0.1%)</td><td class="num">-</td><td class="num">256</td><td>mean=-0.0011; p01=-0.1296; p50=-0.0023; p95=0.1045; p99=0.1335</td><td>n=258225536; value pct p01=-0.1296, p50=-0.0023, p99=0.1335; unique capped at 200000</td></tr><tr><td><code>user_dense_feats_62</code></td><td><span class="tag tag-orange">stat / count</span></td><td>1~2.718e+08</td><td>0~6 / p50 2 / p95 4</td><td class="num capped">&gt;=200000</td><td>63409 (6.3%)</td><td class="num">-</td><td class="num">6</td><td>mean=1.576e+05; p01=599.99; p50=3.33e+04; p95=7.364e+05; p99=2.015e+06</td><td>n=2182962; value pct p01=599.99, p50=3.33e+04, p99=2.015e+06; unique capped at 200000</td></tr><tr><td><code>user_dense_feats_63</code></td><td><span class="tag tag-orange">stat / count</span></td><td>1~3.624e+08</td><td>0~15 / p50 2 / p95 5</td><td class="num capped">&gt;=200000</td><td>63424 (6.3%)</td><td class="num">-</td><td class="num">19</td><td>mean=1.518e+05; p01=479; p50=2.996e+04; p95=7.114e+05; p99=1.995e+06</td><td>n=2534866; value pct p01=479, p50=2.996e+04, p99=1.995e+06; unique capped at 200000</td></tr><tr><td><code>user_dense_feats_64</code></td><td><span class="tag tag-orange">stat / count</span></td><td>1~5.436e+08</td><td>0~26 / p50 4 / p95 9</td><td class="num">200000</td><td>63404 (6.3%)</td><td class="num">-</td><td class="num">26</td><td>mean=1.376e+05; p01=504.99; p50=2.497e+04; p95=6.33e+05; p99=2.024e+06</td><td>n=4041374; value pct p01=504.99, p50=2.497e+04, p99=2.024e+06</td></tr><tr><td><code>user_dense_feats_65</code></td><td><span class="tag tag-orange">stat / count</span></td><td>1~1.462e+09</td><td>0~111 / p50 5 / p95 16</td><td class="num capped">&gt;=200000</td><td>72530 (7.2%)</td><td class="num">-</td><td class="num">111</td><td>mean=1.664e+05; p01=468; p50=2.599e+04; p95=7.702e+05; p99=2.348e+06</td><td>n=6012640; value pct p01=468, p50=2.599e+04, p99=2.348e+06; unique capped at 200000</td></tr><tr><td><code>user_dense_feats_66</code></td><td><span class="tag tag-orange">stat / count</span></td><td>1~1.462e+09</td><td>0~150 / p50 6 / p95 25</td><td class="num">199999</td><td>76376 (7.6%)</td><td class="num">-</td><td class="num">150</td><td>mean=2.805e+05; p01=507; p50=3.082e+04; p95=1.425e+06; p99=4.262e+06</td><td>n=8397425; value pct p01=507, p50=3.082e+04, p99=4.262e+06</td></tr><tr><td><code>user_dense_feats_87</code></td><td><span class="tag tag-teal">pre-trained emb</span></td><td>-0.7494~0.7228</td><td>0~320 / p50 320 / p95 320</td><td class="num">31331</td><td>6535 (0.6%)</td><td class="num">-</td><td class="num">320</td><td>mean=-0.0041; p01=-0.3633; p50=0; p95=0.1789; p99=0.3311</td><td>n=321108800; value pct p01=-0.3633, p50=0, p99=0.3311</td></tr><tr><td><code>user_dense_feats_89</code></td><td><span class="tag tag-orange">stat / count</span></td><td>-0.9119~0.9218</td><td>0~10 / p50 10 / p95 10</td><td class="num">16746</td><td>41724 (4.1%)</td><td class="num">-</td><td class="num">10</td><td>mean=-4.253e-05; p01=-0.5462; p50=-0.0039; p95=0.6073; p99=0.7348</td><td>n=9682760; value pct p01=-0.5462, p50=-0.0039, p99=0.7348</td></tr><tr><td><code>user_dense_feats_90</code></td><td><span class="tag tag-orange">stat / count</span></td><td>-0.9119~0.922</td><td>0~10 / p50 10 / p95 10</td><td class="num">16350</td><td>77276 (7.7%)</td><td class="num">-</td><td class="num">10</td><td>mean=-4.629e-05; p01=-0.5427; p50=-0.004; p95=0.6072; p99=0.7331</td><td>n=9327240; value pct p01=-0.5427, p50=-0.004, p99=0.7331</td></tr><tr><td><code>user_dense_feats_91</code></td><td><span class="tag tag-orange">stat / count</span></td><td>-0.9219~0.9255</td><td>0~10 / p50 10 / p95 10</td><td class="num">17499</td><td>484864 (48.0%)</td><td class="num">-</td><td class="num">10</td><td>mean=-3.873e-06; p01=-0.6173; p50=-0.0029; p95=0.6097; p99=0.7829</td><td>n=5251360; value pct p01=-0.6173, p50=-0.0029, p99=0.7829</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            
+            <section>
+              <h2><span class="group-badge">item</span>
+                  <span>物料整数特征</span>
+                  <small>14 列</small></h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>列名</th>
+                      <th>类型标签</th>
+                      <th>取值范围</th>
+                      <th>长度分布</th>
+                      <th>Unique</th>
+                      <th>Null</th>
+                      <th>Schema vocab</th>
+                      <th>Dim</th>
+                      <th>均值/分位</th>
+                      <th>补充统计</th>
+                    </tr>
+                  </thead>
+                  <tbody><tr><td><code>item_int_feats_5</code></td><td><span class="tag tag-green">category</span></td><td>0~308</td><td>-</td><td class="num">294</td><td>34 (&lt;0.1%)</td><td class="num">309</td><td class="num">1</td><td>mean=127.7175; p01=9; p50=134; p95=297; p99=300</td><td>=0 10 (&lt;0.1%)</td></tr><tr><td><code>item_int_feats_6</code></td><td><span class="tag tag-green">category</span></td><td>0~911</td><td>-</td><td class="num">865</td><td>34 (&lt;0.1%)</td><td class="num">912</td><td class="num">1</td><td>mean=422.5628; p01=0; p50=422; p95=802; p99=902</td><td>=0 47526 (4.7%)</td></tr><tr><td><code>item_int_feats_7</code></td><td><span class="tag tag-green">category</span></td><td>-1~2442</td><td>-</td><td class="num">2298</td><td>34 (&lt;0.1%)</td><td class="num">2443</td><td class="num">1</td><td>mean=1082.9275; p01=0; p50=1099; p95=2355; p99=2423</td><td>&lt;0 3 (&lt;0.1%); =0 150919 (14.9%)</td></tr><tr><td><code>item_int_feats_8</code></td><td><span class="tag tag-green">category</span></td><td>-1~2130</td><td>-</td><td class="num">2044</td><td>34 (&lt;0.1%)</td><td class="num">2131</td><td class="num">1</td><td>mean=406.9527; p01=0; p50=0; p95=1918; p99=2071</td><td>&lt;0 8690 (0.9%); =0 609457 (60.3%)</td></tr><tr><td><code>item_int_feats_9</code></td><td><span class="tag tag-green">category</span></td><td>3~41</td><td>-</td><td class="num">35</td><td>34 (&lt;0.1%)</td><td class="num">42</td><td class="num">1</td><td>mean=24.6712; p01=7; p50=26; p95=37; p99=39</td><td>-</td></tr><tr><td><code>item_int_feats_10</code></td><td><span class="tag tag-green">category</span></td><td>1~299</td><td>-</td><td class="num">296</td><td>34 (&lt;0.1%)</td><td class="num">300</td><td class="num">1</td><td>mean=151.8364; p01=5; p50=144; p95=296; p99=296</td><td>-</td></tr><tr><td><code>item_int_feats_11</code></td><td><span class="tag tag-green">category</span></td><td>1~2.153e+04</td><td>0~20 / p50 1 / p95 9</td><td class="num">19792</td><td>501699 (49.7%)</td><td class="num">21528</td><td class="num">20</td><td>mean=1.115e+04; p01=362; p50=1.119e+04; p95=2.02e+04; p99=2.123e+04</td><td>n=1922722</td></tr><tr><td><code>item_int_feats_12</code></td><td><span class="tag tag-green">category</span></td><td>-1~2442</td><td>-</td><td class="num">2298</td><td>34 (&lt;0.1%)</td><td class="num">2443</td><td class="num">1</td><td>mean=979.3943; p01=0; p50=930; p95=2235; p99=2363</td><td>&lt;0 3 (&lt;0.1%); =0 150919 (14.9%)</td></tr><tr><td><code>item_int_feats_13</code></td><td><span class="tag tag-green">category</span></td><td>1~8</td><td>-</td><td class="num">8</td><td>34 (&lt;0.1%)</td><td class="num">9</td><td class="num">1</td><td>mean=4.506; p01=1; p50=4; p95=8; p99=8</td><td>-</td></tr><tr><td><code>item_int_feats_16</code></td><td><span class="tag tag-green">category</span></td><td>0~2.37e+04</td><td>-</td><td class="num">21446</td><td>11 (&lt;0.1%)</td><td class="num">23700</td><td class="num">1</td><td>mean=1.198e+04; p01=253; p50=1.207e+04; p95=2.251e+04; p99=2.342e+04</td><td>=0 1862 (0.2%)</td></tr><tr><td><code>item_int_feats_81</code></td><td><span class="tag tag-yellow">binary / ordinal</span></td><td>0~2</td><td>-</td><td class="num">3</td><td>34 (&lt;0.1%)</td><td class="num">3</td><td class="num">1</td><td>mean=0.3983; p01=0; p50=0; p95=2; p99=2</td><td>=0 729338 (72.2%)</td></tr><tr><td><code>item_int_feats_83</code></td><td><span class="tag tag-green">category</span></td><td>1~31</td><td>-</td><td class="num">31</td><td>888326 (88.0%)</td><td class="num">32</td><td class="num">1</td><td>mean=17.9052; p01=3; p50=20; p95=28; p99=31</td><td>-</td></tr><tr><td><code>item_int_feats_84</code></td><td><span class="tag tag-green">category</span></td><td>2~233</td><td>-</td><td class="num">230</td><td>888326 (88.0%)</td><td class="num">234</td><td class="num">1</td><td>mean=131.888; p01=6; p50=147; p95=231; p99=232</td><td>-</td></tr><tr><td><code>item_int_feats_85</code></td><td><span class="tag tag-green">category</span></td><td>1~1083</td><td>-</td><td class="num">1038</td><td>888326 (88.0%)</td><td class="num">1084</td><td class="num">1</td><td>mean=534.4488; p01=4; p50=530; p95=996; p99=1068</td><td>-</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            
+            <section>
+              <h2><span class="group-badge">seq_a</span>
+                  <span>序列 A</span>
+                  <small>9 列</small></h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>列名</th>
+                      <th>类型标签</th>
+                      <th>取值范围</th>
+                      <th>长度分布</th>
+                      <th>Unique</th>
+                      <th>Null</th>
+                      <th>Schema vocab</th>
+                      <th>Dim</th>
+                      <th>均值/分位</th>
+                      <th>补充统计</th>
+                    </tr>
+                  </thead>
+                  <tbody><tr><td><code>domain_a_seq_38</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>-1~7.453e+05</td><td>0~2000 / p50 560 / p95 1969</td><td class="num">199999</td><td>747 (&lt;0.1%)</td><td class="num">745286</td><td class="num">varlen</td><td>mean=2.136e+04; p01=0; p50=0; p95=9.862e+04; p99=6.172e+05</td><td>n=758845471; &lt;0 101028 (&lt;0.1%); =0 715704666 (94.3%)</td></tr><tr><td><code>domain_a_seq_39</code></td><td><span class="tag tag-blue">timestamp</span></td><td>1.694e+09~1.774e+09</td><td>0~2000 / p50 560 / p95 1969</td><td class="num capped">&gt;=200000</td><td>747 (&lt;0.1%)</td><td class="num">0</td><td class="num">varlen</td><td>mean=1.766e+09; p01=1.73e+09; p50=1.767e+09; p95=1.774e+09; p99=1.774e+09</td><td>n=758845471; unique capped at 200000</td></tr><tr><td><code>domain_a_seq_40</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~18</td><td>0~2000 / p50 560 / p95 1969</td><td class="num">18</td><td>747 (&lt;0.1%)</td><td class="num">19</td><td class="num">varlen</td><td>mean=3.5772; p01=1; p50=2; p95=13; p99=18</td><td>n=758845471; =0 4112308 (0.5%)</td></tr><tr><td><code>domain_a_seq_41</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>1~10</td><td>0~2000 / p50 560 / p95 1969</td><td class="num">10</td><td>747 (&lt;0.1%)</td><td class="num">11</td><td class="num">varlen</td><td>mean=5.6956; p01=3; p50=5; p95=10; p99=10</td><td>n=758845471</td></tr><tr><td><code>domain_a_seq_42</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~1004</td><td>0~2000 / p50 560 / p95 1969</td><td class="num">997</td><td>747 (&lt;0.1%)</td><td class="num">1005</td><td class="num">varlen</td><td>mean=378.1672; p01=0; p50=184; p95=943; p99=944</td><td>n=758845471; =0 108585509 (14.3%)</td></tr><tr><td><code>domain_a_seq_43</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~3341</td><td>0~2000 / p50 560 / p95 1969</td><td class="num">3302</td><td>747 (&lt;0.1%)</td><td class="num">3342</td><td class="num">varlen</td><td>mean=743.5734; p01=0; p50=0; p95=2902; p99=3151</td><td>n=758845471; =0 434916556 (57.3%)</td></tr><tr><td><code>domain_a_seq_44</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~1.273e+04</td><td>0~2000 / p50 560 / p95 1969</td><td class="num">12341</td><td>747 (&lt;0.1%)</td><td class="num">12735</td><td class="num">varlen</td><td>mean=1557.5957; p01=0; p50=0; p95=9537; p99=1.173e+04</td><td>n=758845471; =0 533483676 (70.3%)</td></tr><tr><td><code>domain_a_seq_45</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~7611</td><td>0~2000 / p50 560 / p95 1969</td><td class="num">7428</td><td>747 (&lt;0.1%)</td><td class="num">7612</td><td class="num">varlen</td><td>mean=174.2917; p01=0; p50=0; p95=0; p99=6630</td><td>n=758845471; =0 725810851 (95.6%)</td></tr><tr><td><code>domain_a_seq_46</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~17</td><td>0~2000 / p50 560 / p95 1969</td><td class="num">18</td><td>747 (&lt;0.1%)</td><td class="num">18</td><td class="num">varlen</td><td>mean=7.6018; p01=0; p50=6; p95=17; p99=17</td><td>n=758845471; =0 119032402 (15.7%)</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            
+            <section>
+              <h2><span class="group-badge">seq_b</span>
+                  <span>序列 B</span>
+                  <small>14 列</small></h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>列名</th>
+                      <th>类型标签</th>
+                      <th>取值范围</th>
+                      <th>长度分布</th>
+                      <th>Unique</th>
+                      <th>Null</th>
+                      <th>Schema vocab</th>
+                      <th>Dim</th>
+                      <th>均值/分位</th>
+                      <th>补充统计</th>
+                    </tr>
+                  </thead>
+                  <tbody><tr><td><code>domain_b_seq_67</code></td><td><span class="tag tag-blue">timestamp</span></td><td>1.694e+09~1.774e+09</td><td>0~2000 / p50 488 / p95 1971</td><td class="num capped">&gt;=200000</td><td>1143 (0.1%)</td><td class="num">0</td><td class="num">varlen</td><td>mean=1.767e+09; p01=1.759e+09; p50=1.767e+09; p95=1.774e+09; p99=1.774e+09</td><td>n=729864556; unique capped at 200000</td></tr><tr><td><code>domain_b_seq_68</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~27</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">28</td><td>1143 (0.1%)</td><td class="num">28</td><td class="num">varlen</td><td>mean=16.5043; p01=0; p50=19; p95=25; p99=26</td><td>n=729864556; =0 9849432 (1.3%)</td></tr><tr><td><code>domain_b_seq_69</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>-1~6.471e+07</td><td>0~2000 / p50 488 / p95 1971</td><td class="num capped">&gt;=200000</td><td>1143 (0.1%)</td><td class="num">64710562</td><td class="num">varlen</td><td>mean=3.015e+07; p01=0; p50=3.04e+07; p95=6.137e+07; p99=6.4e+07</td><td>n=729864556; &lt;0 7 (&lt;0.1%); =0 8302538 (1.1%); unique capped at 200000</td></tr><tr><td><code>domain_b_seq_70</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~725</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">716</td><td>1143 (0.1%)</td><td class="num">726</td><td class="num">varlen</td><td>mean=335.3426; p01=0; p50=364; p95=676; p99=718</td><td>n=729864556; =0 112868210 (15.5%)</td></tr><tr><td><code>domain_b_seq_71</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~2668</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">2628</td><td>1143 (0.1%)</td><td class="num">2669</td><td class="num">varlen</td><td>mean=951.0501; p01=0; p50=708; p95=2462; p99=2578</td><td>n=729864556; =0 244897133 (33.6%)</td></tr><tr><td><code>domain_b_seq_72</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~1.02e+04</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">9980</td><td>1143 (0.1%)</td><td class="num">10203</td><td class="num">varlen</td><td>mean=2777.0977; p01=0; p50=1378; p95=9039; p99=9943</td><td>n=729864556; =0 327240057 (44.8%)</td></tr><tr><td><code>domain_b_seq_73</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~6760</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">6646</td><td>1143 (0.1%)</td><td class="num">6761</td><td class="num">varlen</td><td>mean=680.5375; p01=0; p50=0; p95=5064; p99=6352</td><td>n=729864556; =0 575473117 (78.8%)</td></tr><tr><td><code>domain_b_seq_74</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>-1~4.763e+05</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">199999</td><td>1143 (0.1%)</td><td class="num">476333</td><td class="num">varlen</td><td>mean=3.395e+04; p01=0; p50=0; p95=3.1e+05; p99=4.409e+05</td><td>n=729864556; &lt;0 592089 (&lt;0.1%); =0 624873287 (85.6%)</td></tr><tr><td><code>domain_b_seq_75</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>-1~30</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">32</td><td>1143 (0.1%)</td><td class="num">31</td><td class="num">varlen</td><td>mean=7.8248; p01=0; p50=0; p95=26; p99=27</td><td>n=729864556; &lt;0 6054 (&lt;0.1%); =0 380893520 (52.2%)</td></tr><tr><td><code>domain_b_seq_76</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>-1~1.321e+05</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">124638</td><td>1143 (0.1%)</td><td class="num">132080</td><td class="num">varlen</td><td>mean=8262.0338; p01=-1; p50=0; p95=7.8e+04; p99=1.276e+05</td><td>n=729864556; &lt;0 107251937 (14.7%); =0 531720174 (72.9%)</td></tr><tr><td><code>domain_b_seq_77</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>-1~165</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">166</td><td>1143 (0.1%)</td><td class="num">166</td><td class="num">varlen</td><td>mean=50.3074; p01=0; p50=9; p95=149; p99=154</td><td>n=729864556; &lt;0 515 (&lt;0.1%); =0 344340289 (47.2%)</td></tr><tr><td><code>domain_b_seq_78</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~4228</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">4198</td><td>1143 (0.1%)</td><td class="num">4229</td><td class="num">varlen</td><td>mean=999.362; p01=0; p50=27; p95=3570; p99=4091</td><td>n=729864556; =0 357175352 (48.9%)</td></tr><tr><td><code>domain_b_seq_79</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~1.139e+04</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">11322</td><td>1143 (0.1%)</td><td class="num">11387</td><td class="num">varlen</td><td>mean=1626.258; p01=0; p50=0; p95=9446; p99=1.094e+04</td><td>n=729864556; =0 484821158 (66.4%)</td></tr><tr><td><code>domain_b_seq_88</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>-1~1.997e+05</td><td>0~2000 / p50 488 / p95 1971</td><td class="num">185672</td><td>1143 (0.1%)</td><td class="num">199678</td><td class="num">varlen</td><td>mean=3.454e+04; p01=0; p50=0; p95=1.693e+05; p99=1.919e+05</td><td>n=729864556; &lt;0 105121 (&lt;0.1%); =0 479921365 (65.8%)</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            
+            <section>
+              <h2><span class="group-badge">seq_c</span>
+                  <span>序列 C</span>
+                  <small>12 列</small></h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>列名</th>
+                      <th>类型标签</th>
+                      <th>取值范围</th>
+                      <th>长度分布</th>
+                      <th>Unique</th>
+                      <th>Null</th>
+                      <th>Schema vocab</th>
+                      <th>Dim</th>
+                      <th>均值/分位</th>
+                      <th>补充统计</th>
+                    </tr>
+                  </thead>
+                  <tbody><tr><td><code>domain_c_seq_27</code></td><td><span class="tag tag-blue">timestamp</span></td><td>1.689e+09~1.774e+09</td><td>0~4000 / p50 369 / p95 1430</td><td class="num capped">&gt;=200000</td><td>498 (&lt;0.1%)</td><td class="num">0</td><td class="num">varlen</td><td>mean=1.749e+09; p01=1.72e+09; p50=1.75e+09; p95=1.772e+09; p99=1.774e+09</td><td>n=517946806; unique capped at 200000</td></tr><tr><td><code>domain_c_seq_28</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>2~72</td><td>0~4000 / p50 369 / p95 1430</td><td class="num">65</td><td>498 (&lt;0.1%)</td><td class="num">73</td><td class="num">varlen</td><td>mean=34.3336; p01=28; p50=30; p95=52; p99=70</td><td>n=517946806</td></tr><tr><td><code>domain_c_seq_29</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~5.764e+06</td><td>0~4000 / p50 369 / p95 1430</td><td class="num">200000</td><td>498 (&lt;0.1%)</td><td class="num">5764358</td><td class="num">varlen</td><td>mean=2.884e+06; p01=5.74e+04; p50=2.877e+06; p95=5.493e+06; p99=5.704e+06</td><td>n=517946806; =0 149796 (&lt;0.1%)</td></tr><tr><td><code>domain_c_seq_30</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~845</td><td>0~4000 / p50 369 / p95 1430</td><td class="num">839</td><td>498 (&lt;0.1%)</td><td class="num">846</td><td class="num">varlen</td><td>mean=385.931; p01=37; p50=325; p95=812; p99=839</td><td>n=517946806; =0 3007470 (0.6%)</td></tr><tr><td><code>domain_c_seq_31</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>-1~6804</td><td>0~4000 / p50 369 / p95 1430</td><td class="num">6728</td><td>498 (&lt;0.1%)</td><td class="num">6805</td><td class="num">varlen</td><td>mean=926.7694; p01=-1; p50=0; p95=5580; p99=6484</td><td>n=517946806; &lt;0 8165963 (1.6%); =0 366937747 (70.8%)</td></tr><tr><td><code>domain_c_seq_32</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>1~6</td><td>0~4000 / p50 369 / p95 1430</td><td class="num">6</td><td>498 (&lt;0.1%)</td><td class="num">7</td><td class="num">varlen</td><td>mean=2.5124; p01=1; p50=2; p95=5; p99=5</td><td>n=517946806</td></tr><tr><td><code>domain_c_seq_33</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>1~4</td><td>0~4000 / p50 369 / p95 1430</td><td class="num">4</td><td>498 (&lt;0.1%)</td><td class="num">5</td><td class="num">varlen</td><td>mean=1.6868; p01=1; p50=1; p95=4; p99=4</td><td>n=517946806</td></tr><tr><td><code>domain_c_seq_34</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>1~1.031e+06</td><td>0~4000 / p50 369 / p95 1430</td><td class="num capped">&gt;=200000</td><td>498 (&lt;0.1%)</td><td class="num">1031305</td><td class="num">varlen</td><td>mean=5.729e+05; p01=1.406e+04; p50=6.821e+05; p95=8.548e+05; p99=1.004e+06</td><td>n=517946806; unique capped at 200000</td></tr><tr><td><code>domain_c_seq_35</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~2895</td><td>0~4000 / p50 369 / p95 1430</td><td class="num">2867</td><td>498 (&lt;0.1%)</td><td class="num">2896</td><td class="num">varlen</td><td>mean=1187.9949; p01=0; p50=1187; p95=2669; p99=2791</td><td>n=517946806; =0 52990002 (10.2%)</td></tr><tr><td><code>domain_c_seq_36</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~9.775e+05</td><td>0~4000 / p50 369 / p95 1430</td><td class="num">200000</td><td>498 (&lt;0.1%)</td><td class="num">977479</td><td class="num">varlen</td><td>mean=3.511e+05; p01=0; p50=2.927e+05; p95=9.059e+05; p99=9.653e+05</td><td>n=517946806; =0 148962198 (28.8%)</td></tr><tr><td><code>domain_c_seq_37</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>-1~9432</td><td>0~4000 / p50 369 / p95 1430</td><td class="num">9314</td><td>498 (&lt;0.1%)</td><td class="num">9433</td><td class="num">varlen</td><td>mean=4012.0939; p01=0; p50=3830; p95=8784; p99=9377</td><td>n=517946806; &lt;0 364938 (&lt;0.1%); =0 103726742 (20.0%)</td></tr><tr><td><code>domain_c_seq_47</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~8.634e+07</td><td>0~4000 / p50 369 / p95 1430</td><td class="num capped">&gt;=200000</td><td>498 (&lt;0.1%)</td><td class="num">86335515</td><td class="num">varlen</td><td>mean=4.313e+07; p01=8.165e+05; p50=4.327e+07; p95=8.194e+07; p99=8.549e+07</td><td>n=517946806; =0 26833 (&lt;0.1%); unique capped at 200000</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            
+            <section>
+              <h2><span class="group-badge">seq_d</span>
+                  <span>序列 D</span>
+                  <small>10 列</small></h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>列名</th>
+                      <th>类型标签</th>
+                      <th>取值范围</th>
+                      <th>长度分布</th>
+                      <th>Unique</th>
+                      <th>Null</th>
+                      <th>Schema vocab</th>
+                      <th>Dim</th>
+                      <th>均值/分位</th>
+                      <th>补充统计</th>
+                    </tr>
+                  </thead>
+                  <tbody><tr><td><code>domain_d_seq_17</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>1~4</td><td>0~4000 / p50 2715 / p95 3912</td><td class="num">4</td><td>985 (&lt;0.1%)</td><td class="num">5</td><td class="num">varlen</td><td>mean=2.9925; p01=3; p50=3; p95=3; p99=4</td><td>n=2479765273</td></tr><tr><td><code>domain_d_seq_18</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~965</td><td>0~4000 / p50 2715 / p95 3912</td><td class="num">946</td><td>985 (&lt;0.1%)</td><td class="num">966</td><td class="num">varlen</td><td>mean=429.6333; p01=0; p50=370; p95=894; p99=958</td><td>n=2479765273; =0 74311554 (3.0%)</td></tr><tr><td><code>domain_d_seq_19</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~3299</td><td>0~4000 / p50 2715 / p95 3912</td><td class="num">3199</td><td>985 (&lt;0.1%)</td><td class="num">3300</td><td class="num">varlen</td><td>mean=1339.4102; p01=0; p50=1365; p95=3047; p99=3232</td><td>n=2479765273; =0 353262035 (14.2%)</td></tr><tr><td><code>domain_d_seq_20</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~1.078e+04</td><td>0~4000 / p50 2715 / p95 3912</td><td class="num">10411</td><td>985 (&lt;0.1%)</td><td class="num">10785</td><td class="num">varlen</td><td>mean=2515.0956; p01=0; p50=0; p95=9600; p99=1.05e+04</td><td>n=2479765273; =0 1314425031 (53.0%)</td></tr><tr><td><code>domain_d_seq_21</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~4928</td><td>0~4000 / p50 2715 / p95 3912</td><td class="num">4843</td><td>985 (&lt;0.1%)</td><td class="num">4929</td><td class="num">varlen</td><td>mean=305.2091; p01=0; p50=0; p95=2751; p99=4486</td><td>n=2479765273; =0 2156858815 (87.0%)</td></tr><tr><td><code>domain_d_seq_22</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~4.044e+05</td><td>0~4000 / p50 2715 / p95 3912</td><td class="num">199980</td><td>985 (&lt;0.1%)</td><td class="num">404398</td><td class="num">varlen</td><td>mean=1.322e+04; p01=0; p50=0; p95=8.6e+04; p99=3.339e+05</td><td>n=2479765273; =0 2320819642 (93.6%)</td></tr><tr><td><code>domain_d_seq_23</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~6.06e+05</td><td>0~4000 / p50 2715 / p95 3912</td><td class="num">197703</td><td>985 (&lt;0.1%)</td><td class="num">606041</td><td class="num">varlen</td><td>mean=2.93e+05; p01=0; p50=2.862e+05; p95=5.776e+05; p99=5.995e+05</td><td>n=2479765273; =0 107849686 (4.3%)</td></tr><tr><td><code>domain_d_seq_24</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~530</td><td>0~4000 / p50 2715 / p95 3912</td><td class="num">482</td><td>985 (&lt;0.1%)</td><td class="num">531</td><td class="num">varlen</td><td>mean=258.3612; p01=0; p50=282; p95=484; p99=501</td><td>n=2479765273; =0 683051724 (27.5%)</td></tr><tr><td><code>domain_d_seq_25</code></td><td><span class="tag tag-pink">seq: action type</span></td><td>0~14</td><td>0~4000 / p50 2715 / p95 3912</td><td class="num">15</td><td>985 (&lt;0.1%)</td><td class="num">15</td><td class="num">varlen</td><td>mean=7.6198; p01=0; p50=8; p95=14; p99=14</td><td>n=2479765273; =0 26820176 (1.1%)</td></tr><tr><td><code>domain_d_seq_26</code></td><td><span class="tag tag-blue">timestamp</span></td><td>1.719e+09~1.774e+09</td><td>0~4000 / p50 2715 / p95 3912</td><td class="num">188815</td><td>985 (&lt;0.1%)</td><td class="num">0</td><td class="num">varlen</td><td>mean=1.772e+09; p01=1.769e+09; p50=1.772e+09; p95=1.774e+09; p99=1.774e+09</td><td>n=2479765273</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            
+  </main>
+</body>
+</html>
